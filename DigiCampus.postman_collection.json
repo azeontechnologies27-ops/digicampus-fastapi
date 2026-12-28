@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "DigiCampus API",
+    "description": "Complete DigiCampus FastAPI collection. \n\n1. Run 'Login as Teacher' first\n2. The token auto-saves to {{token}} variable\n3. All other requests use {{token}} automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl",    "value": "http://localhost:8000/api/v1"},
+    {"key": "token",      "value": ""},
+    {"key": "schoolId",   "value": "school-001"},
+    {"key": "classId",    "value": "class-8a-001"},
+    {"key": "studentId",  "value": "student-001"},
+    {"key": "teacherId",  "value": "user-teacher-001"},
+    {"key": "parentId",   "value": "user-parent-001"}
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Login as School Admin",
+          "event": [{"listen": "test", "script": {"exec": ["if(pm.response.code===200){pm.collectionVariables.set('token',pm.response.json().access_token);pm.collectionVariables.set('refresh_token',pm.response.json().refresh_token);}"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {"mode": "raw", "raw": "{\"phone\":\"9800000001\",\"password\":\"admin123\"}"}}
+        },
+        {
+          "name": "Login as Teacher",
+          "event": [{"listen": "test", "script": {"exec": ["if(pm.response.code===200){pm.collectionVariables.set('token',pm.response.json().access_token);}"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {"mode": "raw", "raw": "{\"phone\":\"9800000002\",\"password\":\"teacher123\"}"}}
+        },
+        {
+          "name": "Login as Parent",
+          "event": [{"listen": "test", "script": {"exec": ["if(pm.response.code===200){pm.collectionVariables.set('token',pm.response.json().access_token);}"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {"mode": "raw", "raw": "{\"phone\":\"9800000003\",\"password\":\"parent123\"}"}}
+        },
+        {
+          "name": "Login as Super Admin",
+          "event": [{"listen": "test", "script": {"exec": ["if(pm.response.code===200){pm.collectionVariables.set('token',pm.response.json().access_token);}"]}}],
+          "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {"mode": "raw", "raw": "{\"phone\":\"9800000000\",\"password\":\"super123\"}"}}
+        },
+        {"name": "Get Current User (me)", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/auth/me"}},
+        {"name": "Change Password", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/change-password", "body": {"mode": "raw", "raw": "{\"old_password\":\"admin123\",\"new_password\":\"admin1234\"}"}}},
+        {"name": "Refresh Token", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/auth/refresh", "body": {"mode": "raw", "raw": "{\"refresh_token\":\"{{refresh_token}}\"}"}}}
+      ]
+    },
+    {
+      "name": "🏫 Schools",
+      "item": [
+        {"name": "List Schools", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/schools"}},
+        {"name": "Get School", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/schools/{{schoolId}}"}},
+        {"name": "Get School Stats", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/schools/{{schoolId}}/stats"}},
+        {"name": "Create School (super_admin)", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/schools", "body": {"mode": "raw", "raw": "{\"name\":\"New Test School\",\"city\":\"Gaya\",\"state\":\"Bihar\",\"principal_name\":\"Rajan Kumar\",\"phone\":\"9876500001\"}"}}},
+        {"name": "Update School", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/schools/{{schoolId}}", "body": {"mode": "raw", "raw": "{\"principal_name\":\"Updated Principal\"}"}}}
+      ]
+    },
+    {
+      "name": "👤 Users",
+      "item": [
+        {"name": "List Users", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/users"}},
+        {"name": "List Teachers only", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/users?role=teacher", "query": [{"key": "role", "value": "teacher"}]}}},
+        {"name": "Get User", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/users/{{teacherId}}"}},
+        {"name": "Create Teacher", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/users", "body": {"mode": "raw", "raw": "{\"school_id\":\"school-001\",\"name\":\"New Teacher\",\"phone\":\"9811111111\",\"password\":\"teach123\",\"role\":\"teacher\",\"language\":\"hi\"}"}}},
+        {"name": "Create Parent", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/users", "body": {"mode": "raw", "raw": "{\"school_id\":\"school-001\",\"name\":\"New Parent\",\"phone\":\"9822222222\",\"password\":\"parent123\",\"role\":\"parent\",\"language\":\"hi\"}"}}},
+        {"name": "Update User", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/users/{{teacherId}}", "body": {"mode": "raw", "raw": "{\"name\":\"Anjali Singh Updated\"}"}}},
+        {"name": "Reset Password (admin)", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/users/{{teacherId}}/reset-password?new_password=newpass123", "query": [{"key": "new_password", "value": "newpass123"}]}}}
+      ]
+    },
+    {
+      "name": "📚 Classes",
+      "item": [
+        {"name": "List Classes", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/classes"}},
+        {"name": "List Classes for School", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/classes?school_id={{schoolId}}", "query": [{"key": "school_id", "value": "{{schoolId}}"}]}}},
+        {"name": "Get Class", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/classes/{{classId}}"}},
+        {"name": "Get Class Students", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/classes/{{classId}}/students"}},
+        {"name": "Get Class Subjects", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/classes/{{classId}}/subjects"}},
+        {"name": "Create Class", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/classes", "body": {"mode": "raw", "raw": "{\"school_id\":\"school-001\",\"grade\":9,\"section\":\"A\",\"academic_year\":\"2024-25\"}"}}},
+        {"name": "Create Subject", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/classes/subjects/", "body": {"mode": "raw", "raw": "{\"class_id\":\"class-8a-001\",\"name\":\"English\",\"name_hi\":\"अंग्रेजी\",\"teacher_id\":\"user-teacher-001\"}"}}}
+      ]
+    },
+    {
+      "name": "🎓 Students",
+      "item": [
+        {"name": "List Students", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/students"}},
+        {"name": "List Students by Class", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/students?class_id={{classId}}", "query": [{"key": "class_id", "value": "{{classId}}"}]}}},
+        {"name": "Get Student", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/students/{{studentId}}"}},
+        {"name": "Get Student Profile", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/students/{{studentId}}/profile"}},
+        {"name": "Create Student", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/students", "body": {"mode": "raw", "raw": "{\"school_id\":\"school-001\",\"class_id\":\"class-8a-001\",\"name\":\"New Student\",\"roll_number\":\"020\",\"parent_id\":\"user-parent-001\",\"gender\":\"Male\"}"}}},
+        {"name": "Update Student", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/students/{{studentId}}", "body": {"mode": "raw", "raw": "{\"name\":\"Rahul Kumar Prasad\"}"}}},
+        {"name": "Deactivate Student", "request": {"method": "DELETE", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/students/{{studentId}}"}}
+      ]
+    },
+    {
+      "name": "✅ Attendance",
+      "item": [
+        {"name": "Mark Attendance (whole class)", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/attendance", "body": {"mode": "raw", "raw": "{\"class_id\":\"class-8a-001\",\"date\":\"2024-11-25\",\"attendance\":[{\"student_id\":\"student-001\",\"status\":\"present\"},{\"student_id\":\"student-001\",\"status\":\"absent\",\"remarks\":\"Sick\"}]}"}}},
+        {"name": "Get Class Attendance", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/attendance?class_id={{classId}}&date=2024-11-25", "query": [{"key": "class_id", "value": "{{classId}}"}, {"key": "date", "value": "2024-11-25"}]}}},
+        {"name": "Get Student Attendance", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/attendance/student/{{studentId}}"}},
+        {"name": "Get Student Attendance (month filter)", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/attendance/student/{{studentId}}?month=11&year=2024", "query": [{"key": "month", "value": "11"}, {"key": "year", "value": "2024"}]}}},
+        {"name": "Get Class Summary", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/attendance/summary/{{classId}}"}}
+      ]
+    },
+    {
+      "name": "📝 Homework",
+      "item": [
+        {"name": "List Homework", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/homework?class_id={{classId}}", "query": [{"key": "class_id", "value": "{{classId}}"}]}}},
+        {"name": "Post Homework", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/homework", "body": {"mode": "raw", "raw": "{\"class_id\":\"class-8a-001\",\"subject_id\":\"subject-math-001\",\"title\":\"Chapter 5 — Exercise 5.1\",\"description\":\"Solve all problems from exercise 5.1 in NCERT book\",\"due_date\":\"2024-11-28\"}"}}},
+        {"name": "Get Homework by ID", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/homework/REPLACE_WITH_HOMEWORK_ID"}},
+        {"name": "Update Homework", "request": {"method": "PUT", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/homework/REPLACE_WITH_HOMEWORK_ID", "body": {"mode": "raw", "raw": "{\"due_date\":\"2024-11-30\",\"description\":\"Updated description\"}"}}},
+        {"name": "Get Upcoming Homework", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/homework/class/{{classId}}/upcoming"}}
+      ]
+    },
+    {
+      "name": "💰 Fees",
+      "item": [
+        {"name": "List Fees", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/fees"}},
+        {"name": "Create Fee Record", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/fees", "body": {"mode": "raw", "raw": "{\"student_id\":\"student-001\",\"fee_type\":\"tuition\",\"amount\":5000,\"due_date\":\"2024-12-01\",\"term\":\"Term 2 2024-25\"}"}}},
+        {"name": "Create Bulk Fees (whole class)", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/fees/bulk?class_id={{classId}}&fee_type=tuition&amount=5000&due_date=2024-12-01&term=Term2", "query": [{"key": "class_id", "value": "{{classId}}"}, {"key": "fee_type", "value": "tuition"}, {"key": "amount", "value": "5000"}, {"key": "due_date", "value": "2024-12-01"}, {"key": "term", "value": "Term2"}]}}},
+        {"name": "Get Student Fees", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/fees/student/{{studentId}}"}},
+        {"name": "Get Overdue Fees", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/fees/overdue"}},
+        {"name": "Mark Fee as Paid", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/fees/REPLACE_WITH_FEE_ID/pay", "body": {"mode": "raw", "raw": "{\"paid_amount\":5000,\"paid_date\":\"2024-11-25\"}"}}},
+        {"name": "List Pending Fees", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/fees?status=pending", "query": [{"key": "status", "value": "pending"}]}}}
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {"name": "Get My Notifications", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/notifications"}},
+        {"name": "Get Unread Count", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/notifications/unread-count"}},
+        {"name": "Get Unread Only", "request": {"method": "GET", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": {"raw": "{{baseUrl}}/notifications?is_read=false", "query": [{"key": "is_read", "value": "false"}]}}},
+        {"name": "Send to Whole Class (parents)", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/notifications/send", "body": {"mode": "raw", "raw": "{\"class_id\":\"class-8a-001\",\"type\":\"announcement\",\"title\":\"PTM Tomorrow\",\"body\":\"Parent Teacher Meeting is scheduled for tomorrow at 10 AM. Please attend.\"}"}}},
+        {"name": "Send to Whole School", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/notifications/send", "body": {"mode": "raw", "raw": "{\"school_id\":\"school-001\",\"type\":\"announcement\",\"title\":\"School Holiday\",\"body\":\"School will remain closed on 26th November due to local festival.\"}"}}},
+        {"name": "Send to Specific Users", "request": {"method": "POST", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}, {"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/notifications/send", "body": {"mode": "raw", "raw": "{\"user_ids\":[\"user-parent-001\"],\"type\":\"fee\",\"title\":\"Fee Reminder\",\"body\":\"Your child's tuition fee of Rs.5000 is due on 1st December.\"}"}}},
+        {"name": "Mark Notification as Read", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/notifications/REPLACE_WITH_NOTIFICATION_ID/read"}},
+        {"name": "Mark All as Read", "request": {"method": "PATCH", "header": [{"key": "Authorization", "value": "Bearer {{token}}"}], "url": "{{baseUrl}}/notifications/mark-all-read"}}
+      ]
+    },
+    {
+      "name": "❤️ Health",
+      "item": [
+        {"name": "Health Check", "request": {"method": "GET", "url": "http://localhost:8000/health"}},
+        {"name": "Root", "request": {"method": "GET", "url": "http://localhost:8000/"}}
+      ]
+    }
+  ]
+}
